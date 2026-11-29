@@ -39,7 +39,7 @@ the form's Web3Forms confirmation). See `lib/googleSheets.js` and `lib/brivity.j
 A lead reaches Brivity when this site emails Brivity's lead parser, and that starts the lead's
 ARPER auto plan, whose first text can go out at once. So every Brivity lead email (website
 forms, calculators, Meta ads, Muse rows, open house sign-ins) goes out only inside texting hours,
-America/Chicago: Monday to Saturday 9:00 am to 9:00 pm, Sunday 12:00 pm to 9:00 pm. Outside them
+America/Chicago: every day, Sunday included, 9:00 am to 9:00 pm. Outside them
 it is scheduled with Resend's `scheduled_at` for the next window's start. The team alert, the
 lead's own email, the sheet row and the portal row still happen at once; the portal message says
 when the lead reaches Brivity. Rules in `lib/textingHours.js`, checks in `tests/texting-hours.test.mjs`.

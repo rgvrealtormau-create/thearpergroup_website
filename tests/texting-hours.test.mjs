@@ -25,35 +25,39 @@ const { POST } = await import('../app/api/lead/route.js');
 const at = (iso) => new Date(iso);
 const iso = (d) => (d ? d.toISOString() : null);
 
-test('texting window: Mon–Sat 9 am–9 pm, Sun noon–9 pm, McAllen time', () => {
+test('texting window: every day 9 am–9 pm, Sunday included, McAllen time', () => {
   // Tue Dec 1 2026, 10:30 pm CST -> Wed 9:00 am CST
   assert.equal(iso(nextTextingWindow(at('2026-12-02T04:30:00Z'))), '2026-12-02T15:00:00.000Z');
-  // Sat Dec 5 2026, 11 pm CST -> Sun noon CST
-  assert.equal(iso(nextTextingWindow(at('2026-12-06T05:00:00Z'))), '2026-12-06T18:00:00.000Z');
-  // Sun Dec 6 2026, 8 am CST -> Sun noon CST, the same day
-  assert.equal(iso(nextTextingWindow(at('2026-12-06T14:00:00Z'))), '2026-12-06T18:00:00.000Z');
+  // Sat Dec 5 2026, 11 pm CST -> Sun 9:00 am CST
+  assert.equal(iso(nextTextingWindow(at('2026-12-06T05:00:00Z'))), '2026-12-06T15:00:00.000Z');
+  // Sun Dec 6 2026, 8 am CST -> Sun 9:00 am CST, the same day
+  assert.equal(iso(nextTextingWindow(at('2026-12-06T14:00:00Z'))), '2026-12-06T15:00:00.000Z');
+  // Sun Dec 6 2026, 10 am CST -> now
+  assert.equal(nextTextingWindow(at('2026-12-06T16:00:00Z')), null);
   // Mon Dec 7 2026, 2 pm CST -> now
   assert.equal(nextTextingWindow(at('2026-12-07T20:00:00Z')), null);
   // Edges: 9:00 am Monday is open, 8:59 pm is open, 9:00 pm is closed (Tue 9 am next)
   assert.equal(nextTextingWindow(at('2026-12-07T15:00:00Z')), null);
   assert.equal(nextTextingWindow(at('2026-12-08T02:59:00Z')), null);
   assert.equal(iso(nextTextingWindow(at('2026-12-08T03:00:00Z'))), '2026-12-08T15:00:00.000Z');
-  // Mon 3 am -> Mon 9 am; Fri 11:30 pm -> Sat 9 am; Sun 11:59 am held, Sun noon open
+  // Mon 3 am -> Mon 9 am; Fri 11:30 pm -> Sat 9 am; Sun 8:59 am held, Sun 9 am open
   assert.equal(iso(nextTextingWindow(at('2026-12-07T09:00:00Z'))), '2026-12-07T15:00:00.000Z');
   assert.equal(iso(nextTextingWindow(at('2026-12-05T05:30:00Z'))), '2026-12-05T15:00:00.000Z');
-  assert.equal(iso(nextTextingWindow(at('2026-12-06T17:59:00Z'))), '2026-12-06T18:00:00.000Z');
-  assert.equal(nextTextingWindow(at('2026-12-06T18:00:00Z')), null);
+  assert.equal(iso(nextTextingWindow(at('2026-12-06T14:59:00Z'))), '2026-12-06T15:00:00.000Z');
+  assert.equal(nextTextingWindow(at('2026-12-06T15:00:00Z')), null);
+  // Sun 9 pm -> Mon 9 am
+  assert.equal(iso(nextTextingWindow(at('2026-12-07T03:00:00Z'))), '2026-12-07T15:00:00.000Z');
 });
 
 test('texting window follows daylight saving time', () => {
   // Summer (CDT): Tue Jun 1 2027, 10:30 pm -> Wed 9:00 am CDT (14:00 UTC)
   assert.equal(iso(nextTextingWindow(at('2027-06-02T03:30:00Z'))), '2027-06-02T14:00:00.000Z');
-  // Clocks spring forward Sun Mar 14 2027: Sat 10 pm CST -> Sun noon CDT (17:00 UTC)
-  assert.equal(iso(nextTextingWindow(at('2027-03-14T04:00:00Z'))), '2027-03-14T17:00:00.000Z');
-  // Clocks fall back Sun Nov 7 2027: Sat 10 pm CDT -> Sun noon CST (18:00 UTC)
-  assert.equal(iso(nextTextingWindow(at('2027-11-07T03:00:00Z'))), '2027-11-07T18:00:00.000Z');
-  // Sun Nov 1 2026 (fall back day), 1:30 am CST second pass -> noon CST
-  assert.equal(iso(nextTextingWindow(at('2026-11-01T07:30:00Z'))), '2026-11-01T18:00:00.000Z');
+  // Clocks spring forward Sun Mar 14 2027: Sat 10 pm CST -> Sun 9 am CDT (14:00 UTC)
+  assert.equal(iso(nextTextingWindow(at('2027-03-14T04:00:00Z'))), '2027-03-14T14:00:00.000Z');
+  // Clocks fall back Sun Nov 7 2027: Sat 10 pm CDT -> Sun 9 am CST (15:00 UTC)
+  assert.equal(iso(nextTextingWindow(at('2027-11-07T03:00:00Z'))), '2027-11-07T15:00:00.000Z');
+  // Sun Nov 1 2026 (fall back day), 1:30 am CST second pass -> 9 am CST
+  assert.equal(iso(nextTextingWindow(at('2026-11-01T07:30:00Z'))), '2026-11-01T15:00:00.000Z');
 });
 
 function network() {
