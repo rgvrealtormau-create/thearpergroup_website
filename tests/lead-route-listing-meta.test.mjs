@@ -132,6 +132,7 @@ test('test leads (ZZ) get no intro email and no alert', async () => {
 
 test('every campaign has both languages filled in', () => {
   for (const [key, c] of Object.entries(META_LISTING_CAMPAIGNS)) {
+    if (c.kind === 'rental') continue; // rentals send no intro email (tests/lead-route-rental-meta)
     for (const L of ['en', 'es']) {
       assert.ok(c.facts[L].length && c.tour[L] && c.agentFacts[L].length, `${key} ${L}`);
       assert.ok(listingIntroEmail({ config: c, track: 'hot', lang: L, name: 'A B' }).text.includes(c.address));
