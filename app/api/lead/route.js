@@ -11,7 +11,7 @@ import { sendToPortal, sendNewLeadAlert, sendHeldLeadAlert } from '../../../lib/
 import { screenPitch, SCREENED_FORMS } from '../../../lib/spamScreen';
 import { META_AD_FORMS, metaAdSource, metaAdAnswers } from '../../../lib/metaLeadAds';
 import { sendNorthParkLeadAlert } from '../../../lib/northParkEmail';
-import { classifyListingLead, sendListingIntroEmail, sendListingLeadAlert, TRACK_LABEL } from '../../../lib/metaListingLeads';
+import { classifyListingLead, sendListingIntroEmail, sendListingLeadAlert, listingNote } from '../../../lib/metaListingLeads';
 import { nextTextingWindow, chicagoLabel } from '../../../lib/textingHours';
 
 export const runtime = 'nodejs';
@@ -155,7 +155,7 @@ export async function POST(request) {
   const baseMeta = FORM_META[formType] || FORM_META.home_valuation;
   const listingName = listingLead ? (listingLead.config?.name || `unknown campaign ${campaign || '(none)'}`) : null;
   const meta = listingLead
-    ? { label: `Meta Ad — ${listingName}`, note: `${listingName} Meta lead ad — plan: ${TRACK_LABEL[listingLead.track]}${listingLead.config?.lender ? ` — lender for intros: ${listingLead.config.lender}` : ''}` }
+    ? { label: `Meta Ad — ${listingName}${listingLead.rental ? ' rental' : ''}`, note: listingNote({ ...listingLead, campaign }) }
     : baseMeta;
   const selectedLot = formType === 'cedar_ridge_reserve' ? await getCurrentCedarRidgeLot(lotId) : null;
   const lotAttribution = selectedLot
@@ -254,7 +254,7 @@ export async function POST(request) {
     appendLeadRow(sheetRow),
     sendBrivityEmail({
       firstName, lastName, email, phone, note: brivityNoteFinal,
-      type: isCoopAgent ? null : isSeller ? 'Seller' : 'Buyer',
+      type: isCoopAgent ? null : isSeller ? 'Seller' : listingLead?.rental ? 'Tenant' : 'Buyer',
       // Brivity only keeps a lead's source when it matches a source in Brivity exactly, and
       // each ARPER source (with its language) starts its own ARPER auto plan.
       source,
