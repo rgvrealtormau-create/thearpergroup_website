@@ -28,6 +28,8 @@ const nextConfig = {
       // Short link printed on mailed letters (Information About Brokerage Services form). Not permanent,
       // so it can point at an updated form later without changing anything printed.
       { source: '/iabs', destination: 'https://drive.google.com/file/d/1FjegoP-dupXJXuQMlJKE_MTZPcXdjy4r/view', permanent: false },
+      // QR code on the mailed owner letter: free home value report on the team's Brivity site.
+      { source: '/value', destination: 'https://thearpergroup.aregtx.com/home_value', permanent: false },
     ];
   },
 };
