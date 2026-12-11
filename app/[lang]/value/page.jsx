@@ -1,7 +1,7 @@
 import { ownerLetter } from '../../../lib/content';
 import { ValuationForm } from '../../../components/site';
 
-// Opened by the QR code on the mailed owner letter (www.thearpergroup.com/value and /valor).
+// Opened by the QR code on the mailed owner letter (www.thearpergroup.com/value).
 // Its form files the owner in Brivity as "ARPER Owner Letter EN/ES", which starts that plan.
 export async function generateMetadata({ params }) {
   const c = ownerLetter[params.lang];

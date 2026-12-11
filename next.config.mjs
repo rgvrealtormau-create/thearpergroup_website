@@ -28,10 +28,9 @@ const nextConfig = {
       // Short link printed on mailed letters (Information About Brokerage Services form). Not permanent,
       // so it can point at an updated form later without changing anything printed.
       { source: '/iabs', destination: 'https://drive.google.com/file/d/1FjegoP-dupXJXuQMlJKE_MTZPcXdjy4r/view', permanent: false },
-      // QR codes on the mailed owner letter (English front, Spanish back): the letter's own home
-      // value page, whose form starts the ARPER Owner Letter plan in Brivity.
+      // QR code on the mailed owner letter (both sides): the letter's own home value page, whose
+      // form starts the ARPER Owner Letter plan in Brivity. Its Español switch opens /es/value.
       { source: '/value', destination: '/en/value', permanent: false },
-      { source: '/valor', destination: '/es/value', permanent: false },
     ];
   },
 };
