@@ -270,7 +270,7 @@ export function Footer({ lang }) {
           <p className="mt-3 text-cream/90">{f.brokerLine}</p>
           <p className="mt-4 text-cream/70">{f.trec}</p>
           <ul className="mt-2 space-y-1">
-            <li><a className="link-underline" href="https://drive.google.com/file/d/1FjegoP-dupXJXuQMlJKE_MTZPcXdjy4r/view" target="_blank" rel="noopener noreferrer">{f.iab}</a></li>
+            <li><a className="link-underline" href="/iabs" target="_blank" rel="noopener noreferrer">{f.iab}</a></li>
             <li><a className="link-underline" href="https://www.trec.texas.gov/forms/consumer-protection-notice" target="_blank" rel="noopener">{f.cpn}</a></li>
           </ul>
           <p className="mt-3"><a className="link-underline" href={`/${lang}/privacy`}>{f.privacy}</a></p>
@@ -310,11 +310,13 @@ export function Footer({ lang }) {
   );
 }
 
-export function ValuationForm({ lang, copy }) {
+export function ValuationForm({ lang, copy, formType = 'home_valuation' }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const c = copy.fields;
+  // Owners from the mailed letter are asked for a phone (their plan texts first); email is optional.
+  const letter = formType === 'owner_letter';
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -326,7 +328,7 @@ export function ValuationForm({ lang, copy }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          formType: 'home_valuation',
+          formType,
           lang,
           name: data.get('name'),
           email: data.get('email'),
@@ -346,10 +348,10 @@ export function ValuationForm({ lang, copy }) {
           email: data.get('email'),
           phone: data.get('phone'),
           botcheck: data.get('botcheck'),
-          subject: 'New home valuation lead — Arper site',
+          subject: formType === 'owner_letter' ? 'New home value request from the owner letter — Arper site' : 'New home valuation lead — Arper site',
           from_name: 'The Arper Group website',
           replyto: data.get('email'),
-          page: 'Home valuation form',
+          page: formType === 'owner_letter' ? 'Owner letter QR code' : 'Home valuation form',
         }),
       });
       const result = await res.json();
@@ -386,12 +388,12 @@ export function ValuationForm({ lang, copy }) {
         </label>
         <label className="grid gap-1 text-sm">
           <span>{c.email}</span>
-          <input required type="email" name="email" className="rounded-sm border border-black/20 bg-white px-3 py-2" />
+          <input required={!letter} type="email" name="email" className="rounded-sm border border-black/20 bg-white px-3 py-2" />
         </label>
       </div>
       <label className="grid gap-1 text-sm">
         <span>{c.phone}</span>
-        <input name="phone" className="rounded-sm border border-black/20 bg-white px-3 py-2" />
+        <input required={letter} type="tel" name="phone" className="rounded-sm border border-black/20 bg-white px-3 py-2" />
       </label>
       <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
       <button disabled={busy} className="mt-2 justify-self-start rounded-sm bg-petrol px-5 py-2.5 text-sm font-medium text-cream hover:bg-[#243b49] disabled:opacity-60">

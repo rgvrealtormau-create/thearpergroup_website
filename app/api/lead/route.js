@@ -41,6 +41,7 @@ async function getCurrentCedarRidgeLot(lotId) {
 // email/detail) except home_valuation, which is handled separately below.
 const FORM_META = {
   home_valuation: { label: 'Website — Home Valuation', note: 'Home valuation request' },
+  owner_letter: { label: 'Mail — Owner letter', note: 'Home value request from the mailed owner letter (QR code)' },
   mortgage_calculator: { label: 'Website — Mortgage Calculator', note: 'Mortgage calculator inquiry' },
   flip_calculator: { label: 'Website — Flip Calculator', note: 'Flip calculator inquiry' },
   closing_cost_estimator: { label: 'Website — Closing Cost Estimator', note: 'Closing cost estimator inquiry' },
@@ -76,7 +77,10 @@ async function featuredListingLabel(slug) {
   return inquiryOptions('en', cards).find((option) => option.slug === slug)?.labelEn || null;
 }
 
-const SELLER_FORMS = new Set(['home_valuation', 'seller_net_proceeds_calculator']);
+const SELLER_FORMS = new Set(['home_valuation', 'owner_letter', 'seller_net_proceeds_calculator']);
+
+// Forms that ask for the home's address and pass it to Brivity as the property address.
+const ADDRESS_FORMS = new Set(['home_valuation', 'owner_letter']);
 
 // The calculators an investor uses start the Investor plan in Brivity.
 const INVESTOR_FORMS = new Set(['investment_property_calculator', 'flip_calculator']);
@@ -107,6 +111,8 @@ function brivitySource({ formType, lang, isVittoria, isCoopAgent, referral, list
   if (listingLead) return listingLead.source;
   const metaAd = metaAdSource(formType, lang);
   if (metaAd) return metaAd;
+  // Owners who scanned the QR code on the mailed owner letter start their own plan.
+  if (formType === 'owner_letter') return `ARPER Owner Letter ${L}`;
   if (isVittoria) return referral ? `ARPER Website - Vittoria Visited ${L}` : `ARPER Website - Vittoria ${L}`;
   if (isSeller) return `ARPER Website - Seller ${L}`;
   if (LISTING_FORMS.has(formType)) return `ARPER Website - Listing Inquiry ${L}`;
@@ -161,7 +167,7 @@ export async function POST(request) {
   const lotAttribution = selectedLot
     ? `Lot ${selectedLot.lot_number}${selectedLot.phase ? ` · Phase ${selectedLot.phase}` : ''}${selectedLot.public_status ? ` · ${selectedLot.public_status}` : ''}${selectedLot.price != null ? ` · ${money(selectedLot.price)}` : ''} · UUID ${selectedLot.id}`
     : null;
-  const baseBrivityNote = formType === 'home_valuation' && address
+  const baseBrivityNote = ADDRESS_FORMS.has(formType) && address
     ? `${meta.note} — ${address}`
     : featuredListing
       ? `${meta.note} — ${featuredListing}`
@@ -258,7 +264,7 @@ export async function POST(request) {
       // Brivity only keeps a lead's source when it matches a source in Brivity exactly, and
       // each ARPER source (with its language) starts its own ARPER auto plan.
       source,
-      propertyAddress: formType === 'home_valuation' ? address : undefined,
+      propertyAddress: ADDRESS_FORMS.has(formType) ? address : undefined,
       now,
     }),
     wantsWelcome ? sendVittoriaWelcomeEmail({ to: email, name, lang, referralAgent: referral }) : Promise.resolve(null),
